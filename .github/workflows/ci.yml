@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    uses: ChiefGyk3D/git-your-ship-together/.github/workflows/python-ci.yml@9199d2f35321dafa6f0b38fd8698372892e2681f # v1.45.0
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    with:
+      python-versions: '["3.13", "3.14"]'
+      install-command: |
+        python -m pip install --upgrade pip
+        pip install -e ".[dev]"
+      test-command: pytest
+      lint-command: |
+        ruff check .
+        ruff format --check .
+      docker-build: false
+      egress-policy: block
